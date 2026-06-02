@@ -1,0 +1,60 @@
+# =========================
+# 数据路径
+# =========================
+# EmoFake 数据根目录，代码会自动读取 train/dev/test 下的 label.txt 和 wav/
+database_path: ./datasets/EmoFake
+
+# =========================
+# 训练主参数
+# =========================
+# 每个 batch 的样本数；显存不足可降低到 8/12/16
+batch_size: 32
+# 最大训练轮数，早停会在验证集不再提升时提前结束
+num_epochs: 100
+# 保留字段：当前训练代码未显式分支该项
+loss: CCE
+# 数据赛道名，当前需保持 EmoFake
+track: emofake
+# 历史兼容字段，当前版本不影响核心训练逻辑
+eval_all_best: true
+# cuDNN 选项：可复现优先时 deterministic=True, benchmark=False
+cudnn_deterministic_toggle: true
+cudnn_benchmark_toggle: false
+
+# =========================
+# 模型配置（核心可读性区域）
+# =========================
+model_config:
+  # 模型入口：对应 models/modelv3.py
+  architecture: modelv3
+  # SSL 预训练权重路径（优先级高于环境变量 SSL_CP_PATH）
+  ssl_checkpoint_path: pretrained/xlsr2_300m.pt
+  # 是否冻结 SSL 前端的 feature_extractor（True 更稳但可能上限略低）
+  freeze_ssl_feature_extraction: false
+
+  # 以下字段是历史配置保留项，当前 modelv3 构造不直接消费
+  nb_samp: 64600
+  first_conv: 128
+  filts: [128, [1, 32], [32, 32], [32, 64], [64, 64]]
+  gat_dims: [64, 32]
+  pool_ratios: [0.5, 0.5, 0.5, 0.5]
+  temperatures: [2.0, 2.0, 100.0, 100.0]
+
+# =========================
+# 优化器与学习率策略
+# =========================
+optim_config:
+  # 建议保持 adam；切换优化器时需核对 runtime.py 对应参数
+  optimizer: adam
+  # AdamW/Adam 的 amsgrad 变体开关
+  amsgrad: false
+  # 初始学习率；当前值很小，训练更稳定但收敛慢
+  base_lr: 0.000000025
+  # cosine 调度下的最小学习率下界
+  lr_min: 0.000005
+  # Adam 一阶/二阶动量系数
+  betas: [0.9, 0.999]
+  # 权重衰减（L2 正则）
+  weight_decay: 0.0001
+  # 学习率调度器：cosine 会在每个 step 动态衰减
+  scheduler: cosine

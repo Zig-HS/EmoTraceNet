@@ -1,0 +1,12 @@
+torch
+numpy
+soundfile
+fairseq==0.12.2
+omegaconf==2.0.6
+hydra-core==1.0.7
+scikit-learn
+tensorboard
+tensorboardX
+torchcontrib
+PyYAML
+tqdm
